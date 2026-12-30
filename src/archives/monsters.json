@@ -1,0 +1,48 @@
+
+[
+    {
+        "_id":"0",
+        "name":"kobold warrior",
+        "level":"-1",
+        "recallKnowledge":{
+            "dc":"13",
+            "skill":"society"
+        },
+        "perception":"3",
+        "languages":["common", "sakvroth"],
+        "skills":{
+            "acrobatics":"5",
+            "crafting":"2",
+            "stealth":"5"
+        },
+        "stats":{
+            "str":"1",
+            "dex":"3",
+            "con":"-1",
+            "int":"0",
+            "wis":"1",
+            "cha":"1"
+        },
+        "items":[
+            "leather armor",
+            "sling",
+            "bullets",
+            "spear"
+        ],
+        "ac":"16",
+        "saves":{
+            "fort":"3",
+            "ref":"7",
+            "will":"3"
+        },
+        "hp":7,
+        "speed":"25",
+        "feats":[
+            "melee","ranged","scamper","sneak attack"
+        ],
+        "description":"The typical kobold trains in tunnel fighting, learning to use simple weapons that are effective in narrow spaces. Kobolds are capable of landing sneaky strikes against unsuspecting foes, but are just as quick to scamper off to safety when they don't outnumber their enemies by at least two to one.",
+        "symbol":"k",
+        "color":"0xC41B1B"
+    }
+
+]

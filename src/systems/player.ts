@@ -1,20 +1,36 @@
 
-
 export interface playerStats {
     id: number;
+    type: string;
     tileX: number;
     tileY: number;
+    rect: Phaser.GameObjects.Rectangle;
     hp: number;
     maxHp: number;
     attack: number;
     status: string;
 }
-export const player: playerStats = {
-    id: 9999,
-    tileX: 0,
-    tileY: 0,
-    hp: 10,
-    maxHp: 10,
-    attack: 2,
-    status: 'alive',
+
+export class Player {
+    id: number;
+    type: string;
+    tileX: number;
+    tileY: number;
+    rect: Phaser.GameObjects.Rectangle;
+    hp: number;
+    maxHp: number;
+    attack: number;
+    status: string;
+
+    constructor(id:number, x: number, y: number, rect: Phaser.GameObjects.Rectangle) {
+    this.id = id,
+    this.type = "player",
+    this.tileX = x,
+    this.tileY = y,
+    this.rect = rect,
+    this.hp = 10,
+    this.maxHp = 10, 
+    this.attack = 2,
+    this.status = 'alive'
+    }
 }

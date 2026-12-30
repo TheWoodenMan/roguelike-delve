@@ -1,0 +1,39 @@
+
+[
+    {   
+        "_id":"WALL",
+        "data": 
+    {
+        "name":"wall",
+        "symbol":"#",
+        "color":"0x555577"
+    }
+},
+{   
+        "_id":"FLOOR",
+        "data": 
+    {
+        "name":"floor",
+        "symbol":" ",
+        "color":"0x1a1a2e"
+    }
+},
+{   
+        "_id":"STAIRCASE_UP",
+        "data": 
+    {
+        "name":"staircase up",
+        "symbol":"<",
+        "color":"0xffffff"
+    }
+},
+{   
+        "_id":"STAIRCASE_DOWN",
+        "data": 
+    {
+        "name":"staircase down",
+        "symbol":">",
+        "color":"0xffffff"
+    }
+}
+]

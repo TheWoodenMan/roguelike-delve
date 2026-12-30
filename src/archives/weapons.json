@@ -1,0 +1,61 @@
+
+[
+    {
+        "_id":"0",
+        "name":"longsword",
+        "traits":["versatile p"],
+        "price":"1gp",
+                "damage":{
+            "roll":"1d8",
+            "type":"s"
+        },
+        "bulk":"1",
+        "hands":"1",
+        "type":"melee",
+        "category":"martial",
+        "group":"sword",
+        "description":"Longswords can be one-edged or two-edged swords. Their blades are heavy and they're between 3 and 4 feet in length.",
+        "symbol":"|",
+        "color":"0xCCCCCC"
+    },
+        {
+        "_id":"1",
+        "name":"spear",
+        "traits":["monk","thrown 4"],
+        "price":"1sp",
+        "damage":{
+            "roll":"1d6",
+            "type":"p"
+        },
+        "bulk":"1",
+        "hands":"1",
+        "type":"melee",
+        "category":"simple",
+        "group":"spear",
+        "description":"A long metal shaft ending with a metal spike, a spear can be used one-handed as a melee weapon and can be thrown.",
+        "symbol":"\\",
+        "color":"0xCCCCCC"
+    },
+        {
+        "_id":"2",
+        "name":"sling",
+        "traits":["propulsive"],
+        "price":"0",
+        "damage":{
+            "roll":"1d6",
+            "type":"b"
+        },
+        "bulk":"0.1",
+        "hands":"1",
+        "range":"50",
+        "reload":"1",
+        "type":"ranged",
+        "category":"simple",
+        "group":"sling",
+        "ammunition":"bullets",
+        "description":"Little more than a leather cup attached to a pair of straps, a sling can be used to fling smooth stones or sling bullets at a range.",
+        "symbol":"}",
+        "color":"0xCCCCCC"
+    }
+
+]

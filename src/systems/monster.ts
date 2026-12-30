@@ -1,9 +1,10 @@
-import { TILE_SIZE, COLORS, tileToPixel } from "../constants";
 
 export interface monsterStats {
     id:number;
+    type: string;
     tileX: number;
     tileY: number;
+    rect: Phaser.GameObjects.Rectangle;
     hp: number;
     maxHp: number;
     attack: number;
@@ -12,6 +13,7 @@ export interface monsterStats {
 
 export class Monster {
     id: number;
+    type: string;
     tileX: number;
     tileY: number;
     rect: Phaser.GameObjects.Rectangle;
@@ -22,6 +24,7 @@ export class Monster {
 
     constructor(id: number, x: number, y:number, rect: Phaser.GameObjects.Rectangle) {
     this.id = id,
+    this.type = "monster",
     this.tileX = x,
     this.tileY = y,
     this.hp = 4,

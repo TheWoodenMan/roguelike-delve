@@ -2,6 +2,7 @@ export const TILE_SIZE = 16; // pixels
 export const MAP_WIDTH = 40; // tiles
 export const MAP_HEIGHT = 30; // tiles 
 export const FOV_RADIUS = 8; // tiles
+export const FONT_FAMILY = 'monospace'
 export const COLORS = {
     wall: 0x555577,
     dimWall:0x404059,

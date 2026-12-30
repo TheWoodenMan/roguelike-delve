@@ -1,0 +1,35 @@
+
+[
+    {
+        "_id":"0",
+        "name":"chain mail",
+        "traits":["flexible","noisy"],
+        "price":"6gp",
+        "armorClassBonus":"4",
+        "dexCap":"1",
+        "checkPenalty":"-2",
+        "speedPenalty":"-5",
+        "strength":"3",
+        "bulk":"2",
+        "category":"medium",
+        "group":"chain",
+        "symbol":"A",
+        "color":"0xCCCCCC"
+    },
+        {
+        "_id":"1",
+        "name":"leather armor",
+        "traits":[],
+        "price":"2gp",
+        "armorClassBonus":"1",
+        "dexCap":"4",
+        "checkPenalty":"-1",
+        "speedPenalty":"0",
+        "strength":"3",
+        "bulk":"2",
+        "category":"medium",
+        "group":"chain",
+        "symbol":"A",
+        "color":"0xCCCCCC"
+    }
+]

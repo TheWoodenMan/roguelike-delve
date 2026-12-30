@@ -1,0 +1,12 @@
+
+[
+    {
+        "_id":"0",
+        "name":"longsword",
+        "type":"weapon",
+        "symbol":"/",
+        "color":"0xCCCCCC",
+        "damage":"1d8"
+    }
+
+]
