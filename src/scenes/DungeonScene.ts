@@ -11,7 +11,6 @@ export class DungeonScene extends Phaser.Scene {
     private monsterRects: Phaser.GameObjects.Rectangle[] = [];
     private tileRects: Phaser.GameObjects.Rectangle[] = [];
     private status!: Phaser.GameObjects.Text;
-    private winMeter!: Phaser.GameObjects.Text;
     private endtext!: Phaser.GameObjects.Text;
     private monsterText!: Phaser.GameObjects.Text;
     
@@ -25,7 +24,7 @@ export class DungeonScene extends Phaser.Scene {
         player.hp = 10;
         this.renderMap();
         this.spawnPlayer();
-        for (let w=0; w< player.wins +1; w++) {
+        for (let w=0; w< 6 +1; w++) {
                 this.spawnMonster();    
         }
         this.updateVisibility();
@@ -33,11 +32,6 @@ export class DungeonScene extends Phaser.Scene {
 
         // Create the text UI
         this.status = this.add.text(tileToPixel(1), tileToPixel(28), `HP: ${player.hp.toString()} / ${player.maxHp.toString()}`, {
-            fontFamily: 'monospace',
-            fontSize: '16px',
-            color: '#ffffff'
-        });
-        this.winMeter = this.add.text(tileToPixel(12), tileToPixel(28), `Wins: ${player.wins}`, {
             fontFamily: 'monospace',
             fontSize: '16px',
             color: '#ffffff'
@@ -303,7 +297,6 @@ export class DungeonScene extends Phaser.Scene {
             fontSize: '64px',
             color: '#ff0000'
         });
-        player.wins = 0;
         this.lockInput();
         }
 
@@ -317,34 +310,6 @@ export class DungeonScene extends Phaser.Scene {
         }
              this.monsterText.setText(`Monsters: ${monsterArray.length - deadMonsters}`)
     };
-
-    private checkWin(): void {
-        // check for win condition (all monsters dead)
-
-            if (player.hp > 0) {
-            const totalMonsters = monsterArray.length
-            let deadMonsters = 0;
-
-            for (let m = 0; m < monsterArray.length; m++ ) {
-                // count the dead monsters
-                if (monsterArray[m].status === 'dead') {
-                    deadMonsters++
-            }}
-
-            // check for a win, then resolve and reset the game if successful
-            if ((deadMonsters === totalMonsters) && (player.hp > 0)) {
-                player.wins+= 1
-                player.hp = 10
-                this.winMeter.text =  `Wins: ${player.wins}`
-                this.endtext = this.add.text(tileToPixel(10), tileToPixel(13), `YOU WIN`, {
-                fontFamily: 'monospace',
-                fontSize: '64px',
-                color: '#00ff00'
-                })
-                this.lockInput()
-            }
-        }
-    }
     
     private endTurn(): void {
         // handle turn end including all monster AI, moves, attacks and visibiltiy updates.
@@ -359,9 +324,6 @@ export class DungeonScene extends Phaser.Scene {
 
         // check for monster/player death
         this.checkDeath();
-        
-        // check win conditions
-        this.checkWin();
 
         // resolve FOV/Visibility  before handing control back to the player
         this.map.computeFOV(player.tileX, player.tileY, FOV_RADIUS);

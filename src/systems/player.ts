@@ -8,7 +8,6 @@ export interface playerStats {
     maxHp: number;
     attack: number;
     status: string;
-    wins: number;
 }
 export const player: playerStats = {
     id: 9999,
@@ -18,5 +17,4 @@ export const player: playerStats = {
     maxHp: 10,
     attack: 2,
     status: 'alive',
-    wins: 0
 }
