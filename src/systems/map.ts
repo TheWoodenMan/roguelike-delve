@@ -1,7 +1,7 @@
 import { MAP_WIDTH, MAP_HEIGHT} from '../constants';
 import { FOV, RNG, Map as RotMap } from 'rot-js';
 import { player } from './player';
-import { monsterArray } from './monster';
+import { type monsterStats } from './monster';
 
 export type Tile = 'WALL' | 'FLOOR';
 
@@ -37,17 +37,19 @@ export class GameMap {
         }
     }
 
-    isMonster (x:number, y:number): boolean { // tiles
+    isMonster (array:monsterStats[] ,x:number, y:number): boolean { // tiles
         // checks all monsters in the monsterArray array for the co-ords given returning a boolean
 
         let monsterFound = false;
+
         if (!this.inBounds(x, y)) {
+        // first make sure the co-ords are in bounds
              monsterFound = false;
         } else {
-        // check vs all monster tiles
-            for (let m=0; m < monsterArray.length; m++) { 
-                const monster = monsterArray[m]
-                if ((monsterArray[m].status === 'alive') && (x === monster.tileX) && (y === monster.tileY)) monsterFound = true
+        // then iterate and check vs all monster co-ords
+            for (let m=0; m < array.length; m++) { 
+                const monster = array[m]
+                if ((array[m].status === 'alive') && (x === monster.tileX) && (y === monster.tileY)) monsterFound = true
             }
         }
         return monsterFound  
@@ -65,7 +67,7 @@ export class GameMap {
         return playerFound
     }
 
-    computeFOV (px: number, py: number, radius: number): void {
+    computeFOV (array:monsterStats[], px: number, py: number, radius: number): void {
         // accepts the x and y co-ords of the player and tile radius
 
         this.visibleTiles.clear();
@@ -81,9 +83,9 @@ export class GameMap {
             if (visibility > 0) {
                     this.visibleTiles.add (y * this.width + x) // if a tile is visible, its position in the 1D array is added to the visibleTiles set
                     this.exploredTiles.add (y * this.width + x) // it is also addded to the exploredTiles set
-                if ((this.isMonster(x, y)) && monsterArray.length) {
-                    for (let m=0; m < monsterArray.length; m++){ // iterate over the monsterArray and add visible monsters to their array
-                        if ((monsterArray[m].tileX === x) && (monsterArray[m].tileY === y)) {
+                if ((this.isMonster(array, x, y)) && array.length) {
+                    for (let m=0; m < array.length; m++){ // iterate over the monsterArray and add visible monsters to their array
+                        if ((array[m].tileX === x) && (array[m].tileY === y)) {
                             this.visibleMonsters.add(m)
                         }
                     }
@@ -114,7 +116,7 @@ export class GameMap {
         return this.exploredTiles.has(y * this.width + x)
     }
 
-    randomFloorTile(): {x: number, y: number} {
+    randomFloorTile(array:monsterStats[]): {x: number, y: number} {
         // generates random, valid, empty floor tile co-ordinates and returns them as an object with x/y keys
 
         let seekingTile = true;
@@ -145,8 +147,8 @@ export class GameMap {
             if (this.isPlayer(checkX, checkY)) playerTile = true 
 
             // check vs all monster tiles
-            for (let m=0; m < monsterArray.length; m++) { 
-                const monster = monsterArray[m]
+            for (let m=0; m < array.length; m++) { 
+                const monster = array[m]
                 if ((checkX === monster.tileX) && (checkY === monster.tileY)) monsterTile = true
             }
             
