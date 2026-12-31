@@ -1,14 +1,18 @@
 
 [
-    {
+   {
         "_id":"0",
         "name":"kobold warrior",
         "level":"-1",
+        "traits":[
+            "humanoid", "kobold","small"
+        ],
         "recallKnowledge":{
             "dc":"13",
             "skill":"society"
         },
         "perception":"3",
+        "senses":[],
         "languages":["common", "sakvroth"],
         "skills":{
             "acrobatics":"5",
@@ -42,7 +46,123 @@
         ],
         "description":"The typical kobold trains in tunnel fighting, learning to use simple weapons that are effective in narrow spaces. Kobolds are capable of landing sneaky strikes against unsuspecting foes, but are just as quick to scamper off to safety when they don't outnumber their enemies by at least two to one.",
         "symbol":"k",
-        "color":"0xC41B1B"
-    }
+        "textColor":"0xC41B1B",
+        "BackgroundColor":"0xCC6f6f"
 
+    }, 
+       {
+        "_id":"1",
+        "name":"skeleton guard",
+        "level":"-1",
+        "traits":[
+            "medium","mindless","skeleton","undead","unholy"
+        ],
+        "recallKnowledge":{
+            "dc":"13",
+            "skill":"religion"
+        },
+        "perception":"2",
+        "senses":[],
+        "languages":[],
+        "skills":{
+            "acrobatics":"6",
+            "athletics":"3"
+        },
+        "stats":{
+            "str":"2",
+            "dex":"4",
+            "con":"0",
+            "int":"-1",
+            "wis":"0",
+            "cha":"0"
+        },
+        "items":[
+            "scimitar",
+            "shortbow",
+            "arrows"
+        ],
+        "ac":"16",
+        "saves":{
+            "fort":"2",
+            "ref":"8",
+            "will":"2"
+        },
+        "hp":4,
+        "immunities":[
+            "bleed","death","disease","mental","paralyzed","poison","unconcious"
+        ],
+        "resistances":{
+            "cold":"5",
+            "electricity":"5",
+            "fire":"5",
+            "piercing":"5",
+            "slashing":"5"
+        },
+        "speed":"25",
+        "feats":[
+            "melee","ranged"
+        ],
+        "description":"The most common skeletal minions are mere guardians.",
+        "symbol":"s",
+        "textColor":"0x9c9c9c",
+        "BackgroundColor":"0x4f4f4f"
+
+    }, 
+       {
+        "_id":"2",
+        "name":"skeletal giant",
+        "level":"3",
+        "traits":[
+            "medium","mindless","skeleton","undead","unholy"
+        ],
+        "recallKnowledge":{
+            "dc":"18",
+            "skill":"religion"
+        },
+        "perception":"7",
+        "senses":[
+            "darkvision"
+        ],
+        "languages":[],
+        "skills":{
+            "athletics":"12",
+            "intimidation":"9"
+        },
+        "stats":{
+            "str":"5",
+            "dex":"1",
+            "con":"3",
+            "int":"-5",
+            "wis":"0",
+            "cha":"2"
+        },
+        "items":[
+            "glaive"
+        ],
+        "ac":"17",
+        "saves":{
+            "fort":"8",
+            "ref":"8",
+            "will":"7"
+        },
+        "hp":50,
+        "immunities":[
+            "bleed","death","disease","mental","paralyzed","poison","unconcious"
+        ],
+        "resistances":{
+            "cold":"5",
+            "electricity":"5",
+            "fire":"5",
+            "piercing":"5",
+            "slashing":"5"
+        },
+        "speed":"30",
+        "feats":[
+            "melee","broad swipe","terrifying charge"
+        ],
+        "description":"The reanimated bones of giants make excellent necromantic thralls.",
+        "symbol":"S",
+        "textColor":"0xffffff",
+        "backgroundColor":"0x303030"
+    }
 ]
