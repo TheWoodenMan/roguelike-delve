@@ -65,7 +65,7 @@ export class FeedbackPanel extends Phaser.GameObjects.Container{
                     this.textComponents.unshift(textComponent)
                 }
                 console.log(this.textComponents)
-                this.textComponents.map((m, i)=> this.add([this.textComponents[i]]))
+                this.textComponents.map((_m, i)=> this.add([this.textComponents[i]]))
                 };
         
         this.createMessages();
