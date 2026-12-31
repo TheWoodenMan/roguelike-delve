@@ -1,6 +1,8 @@
 import type { CharacterType, characterStats, RecallKnowledge, Stats, Skill, Saves } from "./character";
-import { calcProficiencyBonus } from "./combat";
-export interface playerStats extends characterStats {
+import { PLAYER_SYMBOL, TILE_SIZE, COLORS, FONT_FAMILY, tileToCentrePixel, tileToTopLeftPixel } from "../constants";
+import Phaser from "phaser";
+
+export interface playerStats extends Phaser.GameObjects.Container {
 
     // identifiers
     _id: string;
@@ -11,6 +13,7 @@ export interface playerStats extends characterStats {
     tileX: number;
     tileY: number;
     rect: Phaser.GameObjects.Rectangle;
+    text: Phaser.GameObjects.Text;
 
     // combat
     hp: number;
@@ -39,10 +42,9 @@ export interface playerStats extends characterStats {
     rangedAttack: number;
     textColor: number;
     backgroundColor: number;
-    text: Phaser.GameObjects.Text;
     }
 
-export class Player {
+export class Player extends Phaser.GameObjects.Container {
 
     // identifiers
     _id: string;
@@ -83,19 +85,36 @@ export class Player {
     backgroundColor: number;
     text: Phaser.GameObjects.Text;
 
-    constructor(x: number, y: number, rect: Phaser.GameObjects.Rectangle, text: Phaser.GameObjects.Text) {
+    constructor(scene: Phaser.Scene, xTile: number, yTile: number) {
+            
+    super(scene, tileToCentrePixel(xTile), tileToCentrePixel(yTile))
+
+    // Identifiers
     this._id = "player",
     this.name = "player"
     this.characterType = "player",
-    this.tileX = x,
-    this.tileY = y,
-    this.rect = rect,
-    this.text = text,
+
+    // game map properties
+    this.tileX = xTile,
+    this.tileY = yTile,
+    this.rect = new Phaser.GameObjects.Rectangle(scene, 0, 0, TILE_SIZE, TILE_SIZE, COLORS.playerBackground),
+    this.text = new Phaser.GameObjects.Text(scene, 0, 0, 
+                "@", {
+                fontFamily: FONT_FAMILY,
+                fontSize: '16px',
+                color: Phaser.Display.Color.ValueToColor(COLORS.playerText).rgba
+                }).setOrigin(0.5);
+    this.add([this.rect, this.text]); 
+    scene.add.existing(this); 
+
+    // combat mechanics
     this.hp = 10,
     this.maxHp = 10, 
     this.attack = 2,
     this.damage = "1d6"
     this.status = 'alive'
+
+    // character stats
     this.level = 1,
     this.traits = ["human", "medium"],
     this.stats = {

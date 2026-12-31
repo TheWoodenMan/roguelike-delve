@@ -1,11 +1,9 @@
 import { MAP_WIDTH, MAP_HEIGHT} from '../constants';
 import { FOV, RNG, Map as RotMap } from 'rot-js';
-import { type monsterStats } from './monster';
 import type { staircaseStats } from './dungeon';
 import type { playerStats } from './player';
 import furniture from '../archives/furniture.json'
-import monsters from '../archives/monsters.json'
-
+import { Monster, getMonsterByLevel, getMonsterByName } from './monster';
 
 export type Tile = 'WALL' | 'FLOOR';
 
@@ -46,7 +44,7 @@ export class GameMap {
         }
     }
 
-    isMonster (array:monsterStats[] ,x:number, y:number): boolean { // tiles
+    isMonster (array:Monster[] ,x:number, y:number): boolean { // tiles
         // checks all monsters in the monsterArray array for the co-ords given returning a boolean
 
         let monsterFound = false;
@@ -104,40 +102,7 @@ export class GameMap {
         }
     }
 
-    getMonsterByName (name:string ) {
-       
-        const monsterData = monsters
-        console.log(monsterData)
-        for (let f = 0; f < monsterData.length; f++) {
-            if (monsterData[f].name === name.toLowerCase()) {
-                return monsterData[f]
-            }
-        }
-    }
-
-
-    getMonsterByLevel (level:number) {
-       // grabs a random monster up to the level of the current depth -2
-        const monsterData = monsters
-
-        const monsterSelection = []
-
-        for (let f = 0; f < monsterData.length; f++) {
-            if (Number(monsterData[f].level) <= level) {
-                monsterSelection.push(monsterData[f])
-                console.log(monsterData[f])
-            }
-        }
-
-        const monsterNumber = Math.floor(RNG.getUniform() *  monsterData.length)
-        console.log (monsterNumber)
-        const monster = monsterData[monsterNumber]
-
-        console.log(monsterData, monsterSelection, monsterNumber, monster)
-        return monster
-    }
-
-    computeFOV (monsterArray:monsterStats[], staircaseArray:staircaseStats[], px: number, py: number, radius: number): void {
+    computeFOV (monsterArray:Monster[], staircaseArray:staircaseStats[], px: number, py: number, radius: number): void {
         // accepts the x and y co-ords of the player and tile radius
 
         this.visibleTiles.clear();
@@ -166,6 +131,7 @@ export class GameMap {
                     for (let s=0; s < staircaseArray.length; s++){ // iterate over the monsterArray and add visible monsters to their array
                         if ((staircaseArray[s].tileX === x) && (staircaseArray[s].tileY === y)) {
                             this.visibleStairs.add(s)
+                            this.exploredStairs.add(s)
                         }
                     }
                 }
@@ -199,7 +165,7 @@ export class GameMap {
         return this.exploredTiles.has(y * this.width + x)
     }
 
-    randomFloorTile(array:monsterStats[]|staircaseStats[]): {x: number, y: number} {
+    randomFloorTile(array:Monster[] | staircaseStats[]): {x: number, y: number} {
         // generates random, valid, empty floor tile co-ordinates and returns them as an object with x/y keys
 
         let seekingTile = true;

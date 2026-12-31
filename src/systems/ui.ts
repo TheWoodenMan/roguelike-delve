@@ -1,5 +1,5 @@
 import Phaser, { Scene } from "phaser";
-import { TILE_SIZE, MAP_HEIGHT, MAP_WIDTH, tileToPixel, COLORS } from "../constants";
+import { TILE_SIZE, MAP_HEIGHT, MAP_WIDTH, tileToCentrePixel, COLORS } from "../constants";
 import type { playerStats } from "./player";
 
 
@@ -22,9 +22,9 @@ export class FeedbackPanel extends Phaser.GameObjects.Rectangle {
 
         this.scene = scene;
         this.x = TILE_SIZE / 2 || x;
-        this.y = tileToPixel(MAP_HEIGHT) + TILE_SIZE * 3.5 || y;
+        this.y = tileToCentrePixel(MAP_HEIGHT) + TILE_SIZE * 3.5 || y;
         this.width = TILE_SIZE * 7 || w;
-        this.height = tileToPixel(MAP_WIDTH) * 2 || h;
+        this.height = tileToCentrePixel(MAP_WIDTH) * 2 || h;
         this.fillColor = COLORS.dimWall || fill;
         this.feedbackScroller = [];
         this.messageHistory = [];
@@ -73,22 +73,22 @@ export class StatsPanel extends Phaser.GameObjects.Rectangle {
 
         // game map attributes
         this.scene = scene;
-        this.x = tileToPixel(MAP_WIDTH) * 2 || x;
+        this.x = tileToCentrePixel(MAP_WIDTH) * 2 || x;
         this.y = TILE_SIZE * 3.5 || y;
         this.width = TILE_SIZE * 5 || w;
-        this.height = tileToPixel(MAP_WIDTH) * 2 || h;
+        this.height = tileToCentrePixel(MAP_WIDTH) * 2 || h;
         this.fillColor = COLORS.dimWall || fill;
 
         // player stats
-        this.hp = player.hp;
-        this.maxHp = player.hp;
+        this.hp = player.hp || 0;
+        this.maxHp = player.hp || 0;
 
-        this.str = player.stats.str
-        this.dex = player.stats.dex
-        this.con = player.stats.con
-        this.int = player.stats.int
-        this.wis = player.stats.wis
-        this.cha = player.stats.cha
+        this.str = player.stats.str || 0;
+        this.dex = player.stats.dex || 0;
+        this.con = player.stats.con || 0;
+        this.int = player.stats.int || 0;
+        this.wis = player.stats.wis || 0;
+        this.cha = player.stats.cha || 0;
 
         this.weapon = "Longsword"
         this.armor = "Chain Mail"
@@ -97,7 +97,8 @@ export class StatsPanel extends Phaser.GameObjects.Rectangle {
 
         // helper functions
         this.updateHp = function (hps: number):void {
-        this.hp = hps;
+            // updates one stat if you pass it its string code and the relevant number +/- 
+
         }
 
         this.updateStats = function (text: string, number: number):void {

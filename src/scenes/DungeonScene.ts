@@ -1,14 +1,14 @@
 import Phaser from "phaser";
 import { GameMap } from "../systems/map";
-import { TILE_SIZE, COLORS, FOV_RADIUS, tileToPixel, FONT_FAMILY, MAP_HEIGHT, MAP_WIDTH, PLAYER_SYMBOL } from "../constants";
-import { currentDungeonLevel, Staircase, type staircaseStats } from "../systems/dungeon"
+import { TILE_SIZE, COLORS, FOV_RADIUS, tileToCentrePixel, tileToTopLeftPixel, FONT_FAMILY, MAP_HEIGHT, MAP_WIDTH, PLAYER_SYMBOL } from "../constants";
+import { currentDungeonLevel, Staircase } from "../systems/dungeon"
+import { RNG } from "rot-js";
 import { resolveAttack } from "../systems/combat";
 import { StatsPanel, FeedbackPanel } from "../systems/ui";
 
 // types
-import type { characterStats } from "../systems/character";
-import { Player, type playerStats } from "../systems/player";
-import { Monster, type monsterData, type monsterStats } from "../systems/monster";
+import { Player } from "../systems/player";
+import { getMonsterByLevel, Monster, parseMonsterType, type MonsterStatBlock } from "../systems/monster";
 
 // middleware
 import { uid } from "uid";
@@ -19,7 +19,7 @@ export class DungeonScene extends Phaser.Scene {
     private status!: Phaser.GameObjects.Text;
     private endtext!: Phaser.GameObjects.Text;
     private feedbackText!: Phaser.GameObjects.Text;
-    private monsterArray: Array<monsterStats> = [];
+    private monsterArray: Array<Monster> = [];
     private player!: Player;
     private staircaseArray: Array<Staircase> = [];
     private uiStatsBox?: StatsPanel;
@@ -32,45 +32,48 @@ export class DungeonScene extends Phaser.Scene {
     create (): void {
         this.map = new GameMap(); // generate a new game map
 
-        this.renderMap() // render it
+        this.renderMap() // render the map
+
         this.monsterArray.length = 0 // this might be redundant in a persistent dungeon, save to localStorage instead.
 
         this.uiFeedbackPanel = new FeedbackPanel(
             // generage the text feedback panel
             this, 
             TILE_SIZE / 2,  // x
-            tileToPixel(MAP_HEIGHT) + TILE_SIZE * 3.5,  //y
+            tileToTopLeftPixel(MAP_HEIGHT) + TILE_SIZE * 3.5,  //y
             TILE_SIZE * 7,  // w
-            tileToPixel(MAP_WIDTH) * 2, //h
+            tileToTopLeftPixel(MAP_WIDTH) * 2, //h
             COLORS.dimWall)
 
+        // now spawn the chracters and furniture for the level.
+        this.spawnStairs();
         this.spawnPlayer();
 
-        this.uiStatsBox = new StatsPanel(
-            // generate the stats panel
-            this,
-            tileToPixel(MAP_WIDTH) * 2, // x
-            TILE_SIZE * 3.5, // y
-            TILE_SIZE * 5, // w
-            tileToPixel(MAP_WIDTH) * 2, // h
-            COLORS.dimWall,
-            this.player
-        )
-
-        for (let w=0; w < 5 + currentDungeonLevel + (Math.floor(Math.random() * 5)); w++) {
+        for (let w=0; w < currentDungeonLevel + (Math.floor(RNG.getUniform() * 5)); w++) {
                 this.spawnMonster();    
         }
         this.updateVisibility();
         this.setupInput();
 
+        this.uiStatsBox = new StatsPanel(
+            // generate the stats panel
+            this,
+            tileToTopLeftPixel(MAP_WIDTH) * 2, // x
+            TILE_SIZE * 3.5, // y
+            TILE_SIZE * 5, // w
+            tileToTopLeftPixel(MAP_WIDTH) * 2, // h
+            COLORS.dimWall,
+            this.player
+        )
+
         // Create the text UI
-        this.status = this.add.text(tileToPixel(0), tileToPixel(32), `HP: ${this.player.hp.toString()} / ${this.player.maxHp.toString()}`, {
+        this.status = this.add.text(tileToTopLeftPixel(0), tileToTopLeftPixel(32), `HP: ${this.player.hp.toString()} / ${this.player.maxHp.toString()}`, {
             fontFamily: FONT_FAMILY,
             fontSize: '16px',
             color: '#ffffff'
         });
 
-        this.feedbackText = this.add.text(tileToPixel(0), tileToPixel(30.5), `You've fallen down a shaft, welcome to the delve!`, {
+        this.feedbackText = this.add.text(tileToCentrePixel(0), tileToCentrePixel(30.5), `You've fallen down a shaft, welcome to the delve!`, {
             fontFamily: FONT_FAMILY,
             fontSize: '16px',
             color: '#ffffff'
@@ -83,18 +86,14 @@ export class DungeonScene extends Phaser.Scene {
         for (let y=0; y < this.map.height; y++) { 
             for (let x=0; x < this.map.width; x++) { 
                this.tileRects[y * this.map.width + x] = this.add.rectangle(
-                    tileToPixel(x), 
-                    tileToPixel(y),
+                    tileToCentrePixel(x), 
+                    tileToCentrePixel(y),
                     TILE_SIZE,
                     TILE_SIZE,
                     COLORS.dimFloor
                 );
             }
         }
-    }
-
-    private renderFeedback () {
-
     }
 
     private updateVisibility(): void {
@@ -123,13 +122,11 @@ export class DungeonScene extends Phaser.Scene {
         for (let m=0; m< this.monsterArray.length; m++) {
 
             if (this.map.isVisibleMonster(m)) { // marks the monster as currently visible
-                        this.monsterArray[m].rect.setVisible(true);
-                        const background = this.monsterArray[m].backgroundColor.toString()
-                        this.monsterArray[m].status === 'alive' || this.monsterArray[m].rect.setFillStyle(this.monsterArray[m].backgroundColor)
-                        this.monsterArray[m].status === 'alive' || this.monsterArray[m].text.setFill(background);
+                        this.monsterArray[m].setVisible(true);
+
                 } else { // marks the tile as "never seen"
-                        this.monsterArray[m].rect.setVisible(false) 
-                    }
+                        this.monsterArray[m].setVisible(false) 
+                }
         }
                 // then check stairs by iterating over the stair array looking at their rects
         for (let s=0; s< this.staircaseArray.length; s++) {
@@ -137,7 +134,12 @@ export class DungeonScene extends Phaser.Scene {
             if (this.map.isVisibleStairs(this.staircaseArray[s].id)) { // marks the stairs as currently visible
                         this.staircaseArray[s].rect.setVisible(true);
                         this.staircaseArray[s].rect.setFillStyle(0xffffff)
-                } else { // marks the tile as "never seen"
+                } else if (this.map.isExplored(this.staircaseArray[s].tileX, this.staircaseArray[s].tileY)) { // marks the tile as explored
+                        // render the memory of the tile
+                        this.staircaseArray[s].rect.setVisible(true);
+                        this.staircaseArray[s].rect.setFillStyle(0xcccccc)
+                }
+                else { // marks the tile as "never seen"
                         this.staircaseArray[s].rect.setVisible(false) 
                     }
         }
@@ -155,25 +157,20 @@ export class DungeonScene extends Phaser.Scene {
 
             // grab the rest of the details from the furniture json
             const furnitureInfo = this.map.getFurniture("STAIRCASE_DOWN")
-            console.log (furnitureInfo)
 
             // Rect and Text are initilized in pixels
-            const stairRect = this.add.rectangle(tileToPixel(stairCoords.x), tileToPixel(stairCoords.y), TILE_SIZE, TILE_SIZE, )
+            const stairRect = this.add.rectangle(tileToCentrePixel(stairCoords.x), tileToCentrePixel(stairCoords.y), TILE_SIZE, TILE_SIZE, )
             const stairText = this.add.text(stairCoords.x * TILE_SIZE, stairCoords.y * TILE_SIZE, `${furnitureInfo?.symbol}`, {
             fontFamily: FONT_FAMILY,
             fontSize: '16px',
             color: `${furnitureInfo?.color}`
         })
-            // const stairContainer = this.add.container(200, 150, [stairRect, stairText]);
-            // console.log (stairContainer)
 
             // create the stairs
             const stairs = new Staircase (stairId, stairCoords.x, stairCoords.y, "DOWN", stairRect, stairText)
-            stairs.rect.setDepth(1)
 
             // add to the staircase array
             this.staircaseArray.push(stairs)
-
     }   
     }
 
@@ -181,45 +178,29 @@ export class DungeonScene extends Phaser.Scene {
     // this creates and defines the incarnation of the player on this map
 
         // first determine x and y co-ords for the player's arrival.
-
-        let x = 0;
-        let y = 0;
+        let xTile = 0;
+        let yTile = 0;
 
         if (currentDungeonLevel === 0) {
             // if we're on the first dungeon level pick a random tile
             const spawnTile = this.map.randomFloorTile(this.monsterArray)
-                x = spawnTile.x
-                y = spawnTile.y
+                xTile = spawnTile.x
+                yTile = spawnTile.y
         } else if (currentDungeonLevel > 0) {
-            // Otherwise, hen the player arrives on the level - they only ever land on the staircase up.
+            // Otherwise, when the player arrives on the level - they only ever land on the staircase up.
             // this commits a hidden design decision - there will only ever be one staircase up on a given dungeon level.
             for (let s = 0; s < this.staircaseArray.length; s++) {
                 if (this.staircaseArray[s].direction === "UP") {
-                    x = this.staircaseArray[s].tileX
-                    y = this.staircaseArray[s].tileY
+                    xTile = this.staircaseArray[s].tileX
+                    yTile = this.staircaseArray[s].tileY
                 }
-
             }
         }
 
-        // next determine the player rectangle from x and y
-        const rect = this.add.rectangle(tileToPixel(x), tileToPixel(y), TILE_SIZE, TILE_SIZE, COLORS.playerBackground) // pixels
-
-        rect.setDepth(2)
-        this.map.computeFOV(this.monsterArray, this.staircaseArray, x, y, FOV_RADIUS)
-
-        const text = this.add.text(x * TILE_SIZE, y * TILE_SIZE, 
-            `${PLAYER_SYMBOL}`, {
-            fontFamily: FONT_FAMILY,
-            fontSize: '16px',
-            color: `${COLORS.playerText}`
-            });
-            text.setDepth(3.5)
-            console.log(text)
-
+        this.map.computeFOV(this.monsterArray, this.staircaseArray, xTile, yTile, FOV_RADIUS)
 
         // finally create the player using the parameters
-        this.player = new Player (x , y, rect, text)
+        this.player = new Player (this, xTile , yTile)
     };
 
     private spawnMonster(): void {
@@ -227,38 +208,25 @@ export class DungeonScene extends Phaser.Scene {
 
             // generate a random, empty floor tile for the monster to spawn into 
             const spawnTile = this.map.randomFloorTile(this.monsterArray)
-            const x = spawnTile.x
-            const y = spawnTile.y
+            const xTile = spawnTile.x
+            const yTile = spawnTile.y
 
             // create a new monster and push to the monster array, handling state.
             const monsterId = uid() // generate a unique uid as a string
             
             // grab a random monster type appropriate for the depth
-            const monsterData = this.map.getMonsterByLevel(currentDungeonLevel)
+            const monsterData = getMonsterByLevel(currentDungeonLevel)
 
-            const tileColor = Number(monsterData.backgroundColor)
+            // create the new monster container
+            const monster = new Monster (this, xTile, yTile, monsterData)
 
-            const rect = this.add.rectangle(
-                    tileToPixel(x), // pixels
-                    tileToPixel(y), // pixels
-                    TILE_SIZE,
-                    TILE_SIZE,
-                    tileColor
-            )
-
-            const symbol = this.add.text(x * TILE_SIZE, y * TILE_SIZE, 
-            `${monsterData.symbol}`, {
-            fontFamily: FONT_FAMILY,
-            fontSize: '16px',
-            color: `${monsterData.textColor}`
-            });
-            symbol.setDepth(2.5)
-            console.log(symbol)
-
-            const monster = new Monster (monsterData, x, y, rect, symbol)
+            // attach a unique id
             monster._id = monsterId
-            monster.rect.setDepth(2)
+            console.log (monster._id, monster.textColor, monsterData.backgroundColor)
+
+            // we are still using an array as a datastructure here.
             this.monsterArray.push(monster)
+            console.log(this.monsterArray)
 
             // update FOV
             this.map.computeFOV(this.monsterArray, this.staircaseArray, this.player.tileX, this.player.tileY, FOV_RADIUS) // tiles
@@ -286,7 +254,7 @@ export class DungeonScene extends Phaser.Scene {
         });   
     }
     
-    private checkMove(mover: playerStats | monsterStats, dx: number, dy: number): boolean {  
+    private checkMove(mover: Monster | Player, dx: number, dy: number): boolean {  
         // checkMove only checks to see if a move is valid, returning a boolean on validity
 
         // set x and y co-ordinates for the destination tile
@@ -313,24 +281,17 @@ export class DungeonScene extends Phaser.Scene {
                     return true;
                 }} 
 
-    private moveCharacter (character: monsterStats|playerStats, dx:number, dy:number) {
+    private moveCharacter (character: Monster | Player, dx:number, dy:number) {
         // Moves the character and should only be called after a validity check. 
-            const rect = character.rect;
-            const text = character.text;
 
                     // update the mover state
                         character.tileX += dx // tiles
                         character.tileY += dy // tiles
-                    
-                    // update the rectangle pixels from state
-                        character.rect.setX(tileToPixel(character.tileX))
-                        character.rect.setY(tileToPixel(character.tileY))
-        
+
+                    character.setPosition(tileToCentrePixel(character.tileX), tileToCentrePixel(character.tileY));
 
                     // moving a monster doesn't end the turn only players. 
-
             character.characterType === "player" && this.endTurn()
-                    
     }
         
     private checkPlayerMove(dx: number, dy:number):void {
@@ -359,7 +320,7 @@ export class DungeonScene extends Phaser.Scene {
             } 
         };
 
-    private tryAttack(attacker: characterStats, defender: monsterStats | playerStats) {
+    private tryAttack(attacker: Monster | Player, defender: Monster | Player) {
 
         const attack = "melee"
         
@@ -416,7 +377,7 @@ export class DungeonScene extends Phaser.Scene {
     private checkDeath():void {
         // check the death conditions for the player and all monsters and resolve them
         if (this.player.hp <= 0) {
-            this.endtext = this.add.text(tileToPixel(10), tileToPixel(13), `YOU DIED`, {
+            this.endtext = this.add.text(tileToTopLeftPixel(10), tileToTopLeftPixel(13), `YOU DIED`, {
             fontFamily: 'monospace',
             fontSize: '64px',
             color: '#ff0000'

@@ -46,8 +46,8 @@
         ],
         "description":"The typical kobold trains in tunnel fighting, learning to use simple weapons that are effective in narrow spaces. Kobolds are capable of landing sneaky strikes against unsuspecting foes, but are just as quick to scamper off to safety when they don't outnumber their enemies by at least two to one.",
         "symbol":"k",
-        "textColor":"0xC41B1B",
-        "BackgroundColor":"0xCC6f6f"
+        "textColor":"0xff0000",
+        "BackgroundColor":"0xcc0000"
 
     }, 
        {
@@ -104,9 +104,8 @@
         ],
         "description":"The most common skeletal minions are mere guardians.",
         "symbol":"s",
-        "textColor":"0x9c9c9c",
-        "BackgroundColor":"0x4f4f4f"
-
+        "textColor":"0xd3d3d3",
+        "BackgroundColor":"0xadadad"
     }, 
        {
         "_id":"2",

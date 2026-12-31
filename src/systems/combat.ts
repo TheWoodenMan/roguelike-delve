@@ -1,7 +1,6 @@
 import { RNG } from "rot-js";
-import { type characterStats } from "./character";
-import { type monsterStats } from "./monster";
-import { type playerStats } from "./player";
+import { type Monster} from "./monster";
+import { type Player } from "./player";
 
 export function calcArmorClass (dex:number, proficiency:number, acBonus:number) {
     return 10 + dex + proficiency + acBonus;
@@ -29,7 +28,7 @@ export interface attackOutcome {
     result: string;
 }
 
-export function resolveAttack (attacker: characterStats, defender: monsterStats | playerStats, attackType: AttackType ): attackOutcome {
+export function resolveAttack (attacker: Monster | Player, defender: Monster | Player, attackType: AttackType ): attackOutcome {
     // accepts attacker/defender information, resolves damage.
 
     // first determine the attack rating from the attack type. 
@@ -126,7 +125,6 @@ export function decodeDamageDice (damageDice: string): number[] {
     const damageDiceAmount = /\d+$/gm // this regex matches all numbers after "d" up to 10
     const diceAmount = Number(damageDice.match(numberOfDice))
     const damageAmount = Number(damageDice.match(damageDiceAmount))
-    console.log (diceAmount, damageAmount)
    
     return [diceAmount, damageAmount]
 }

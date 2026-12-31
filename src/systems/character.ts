@@ -10,8 +10,8 @@ export interface characterStats {
             skill:string
         },
         perception: number,
-        senses:string[]|[],
-        languages: string[]|[],
+        senses:string[],
+        languages: string[],
         skills: Skill[],
         stats:{
             str: number,
