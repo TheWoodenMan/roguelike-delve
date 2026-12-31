@@ -318,7 +318,7 @@ export class DungeonScene extends Phaser.Scene {
         
         const attackResult = resolveAttack(attacker, defender, attack)
 
-         const message = resolveAttackUiMessage(attackResult)
+        const message = resolveAttackUiMessage(attackResult)
         this.uiFeedbackPanel?.updateMessageHistory(message)
         this.checkDeath()
         return
@@ -339,7 +339,9 @@ export class DungeonScene extends Phaser.Scene {
 
         // if the difference is 1 tile, try to attack.
             if (Math.abs(xDiff) + Math.abs(yDiff) === 1) {
-                resolveAttack(this.monsterArray[id], this.player, "melee")
+                const results = resolveAttack(this.monsterArray[id], this.player, "melee")
+                const message = resolveAttackUiMessage(results)
+                this.uiFeedbackPanel?.updateMessageHistory(message)
                 // the monster AI goes straight to attack rather than checking move - it only gets to attack after the player moves.
             }
             // if not, try to move the monster closer to the player along the longest axis first

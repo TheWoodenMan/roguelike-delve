@@ -31,7 +31,7 @@ export class FeedbackPanel extends Phaser.GameObjects.Container{
         this.fillColor = fill === undefined ? COLORS.dimWall : fill;
         this.messageHistory = [];
         this.textComponents = [];
-        this.feedbackLimit = 5;
+        this.feedbackLimit = 6;
         this.rect = new Phaser.GameObjects.Rectangle(
                     // generage the background panel
                     scene, 
@@ -44,7 +44,6 @@ export class FeedbackPanel extends Phaser.GameObjects.Container{
         this.updateScroller = (): void => {
             // iterates over the text history, reading the message history to update each message in turn.
             const iterationLimit = (this.messageHistory.length < this.feedbackLimit ? this.messageHistory.length : this.feedbackLimit)
-            console.log("iteration:", iterationLimit)
             // if the message history is less than the limit thats the limit, otherwise its the feedback limit.
             for (let m=0; m < iterationLimit; m++) {
                 // iterate over the message history and update the textHistory from those messages
@@ -55,16 +54,14 @@ export class FeedbackPanel extends Phaser.GameObjects.Container{
         this.createMessages = (): void => {
                     // counts to the feedback limit and creates a new text component, reading the message history each time.
                     for (let m=0; m < this.feedbackLimit; m++) {
-                    const message = this.messageHistory[m] === undefined ? 'test' : this.messageHistory[m]
-                    console.log(message)
-                    const textComponent = new Phaser.GameObjects.Text (scene, 0, TILE_SIZE * m, message, {
+                    const message = this.messageHistory[m] === undefined ? '' : this.messageHistory[m]
+                    const textComponent = new Phaser.GameObjects.Text (scene, 0, (TILE_SIZE * m) +1, message, {
                                                 fontFamily: FONT_FAMILY,
                                                 fontSize: '16px',
                                                 color: '#ffffff'
                                         })
                     this.textComponents.unshift(textComponent)
                 }
-                console.log(this.textComponents)
                 this.textComponents.map((_m, i)=> this.add([this.textComponents[i]]))
                 };
         
@@ -72,7 +69,6 @@ export class FeedbackPanel extends Phaser.GameObjects.Container{
 
         this.updateMessageHistory = function (text: string):void {
         this.messageHistory.unshift(text) // adds a next text message to the start of the message history
-        console.log(this.messageHistory)
         this.updateScroller()
         };
 
