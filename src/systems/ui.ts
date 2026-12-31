@@ -1,42 +1,65 @@
 import Phaser, { Scene } from "phaser";
-import { TILE_SIZE, MAP_HEIGHT, MAP_WIDTH, tileToCentrePixel, COLORS } from "../constants";
+import { TILE_SIZE, MAP_HEIGHT, MAP_WIDTH, tileToCentrePixel, COLORS, tileToTopLeftPixel, FONT_FAMILY} from "../constants";
 import type { playerStats } from "./player";
 
-
-export class FeedbackPanel extends Phaser.GameObjects.Rectangle {
+export class FeedbackPanel extends Phaser.GameObjects.Container{
     // a class constructor for a feedback panel
     x: number;
     y: number;
     height: number;
     width: number;
     fillColor: number;
-    feedbackScroller: string[];
     messageHistory: string[];
+    rect: Phaser.GameObjects.Rectangle;
     updateMessageHistory: Function;
     updateScroller: Function;
 
     // a feedback panel with text which updates as messages are sent to the UI
-    constructor(scene: Scene, x:number, y:number, h:number, w:number, fill:number) {
+    constructor(scene: Scene, x:number, y:number) {
 
-        super(scene, x, y, h, w, fill)
+        super(scene, x, y)
 
         this.scene = scene;
-        this.x = TILE_SIZE / 2 || x;
-        this.y = tileToCentrePixel(MAP_HEIGHT) + TILE_SIZE * 3.5 || y;
-        this.width = TILE_SIZE * 7 || w;
-        this.height = tileToCentrePixel(MAP_WIDTH) * 2 || h;
-        this.fillColor = COLORS.dimWall || fill;
-        this.feedbackScroller = [];
+        this.x = x || TILE_SIZE / 2;
+        this.y = y || tileToCentrePixel(MAP_HEIGHT) + TILE_SIZE * 3.5;
+        this.width = TILE_SIZE * 7;
+        this.height = tileToCentrePixel(MAP_WIDTH) * 2;
+        this.fillColor = COLORS.dimWall;
         this.messageHistory = [];
+        this.rect = new Phaser.GameObjects.Rectangle(
+                    // generage the background panel
+                    scene, 
+                    0,  // x
+                    0,  // y
+                    TILE_SIZE * 7,  // w
+                    tileToTopLeftPixel(MAP_WIDTH) * 2, //h
+                    COLORS.dimWall)
+
         this.updateMessageHistory = function (text: string):void {
         this.messageHistory.push(text)
+        console.log(`updatedhistory: ${text}`)
+        this.updateScroller()
         }
 
-        this.updateScroller = function (text: string):void {
-            this.feedbackScroller.push(text)
-            if (this.feedbackScroller.length >=7) {
-                
-            }
+        this.updateScroller = function ():void {
+            const feedbackLimit = 5;
+            const length = this.messageHistory.length
+            const feedbackArray = this.messageHistory.slice((length - feedbackLimit) || 0, length)
+            const outputArray:Phaser.GameObjects.Text[] = [];
+            feedbackArray.map((m)=>{
+                const i = Number(m)
+                const y = TILE_SIZE * i;
+                const text = new Phaser.GameObjects.Text (scene, 0, y, `${this.messageHistory[i]}`, {
+                            fontFamily: FONT_FAMILY,
+                            fontSize: '16px',
+                            color: '#ffffff'
+                        }).setDepth(3);
+                        outputArray.push(text)
+            })
+            console.log(feedbackArray)
+            this.add(outputArray)
+            console.log(outputArray)
+            scene.add.existing(this); 
         }
     }
 }
@@ -118,8 +141,6 @@ export class StatsPanel extends Phaser.GameObjects.Rectangle {
                 case "cha": this.str = this.cha += number;
                 break;  
                 }
-            
-
         }
     }
 }

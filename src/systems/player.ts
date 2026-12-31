@@ -40,7 +40,7 @@ export interface playerStats extends Phaser.GameObjects.Container {
     description: string;
     meleeAttack: number;
     rangedAttack: number;
-    textColor: number;
+    textColor: string;
     backgroundColor: number;
     }
 
@@ -81,7 +81,7 @@ export class Player extends Phaser.GameObjects.Container {
     description: string;
     meleeAttack: number;
     rangedAttack: number;
-    textColor: number;
+    textColor: string;
     backgroundColor: number;
     text: Phaser.GameObjects.Text;
 
@@ -93,16 +93,19 @@ export class Player extends Phaser.GameObjects.Container {
     this._id = "player",
     this.name = "player"
     this.characterType = "player",
+    this.description = "John Pathfinder",
 
     // game map properties
     this.tileX = xTile,
     this.tileY = yTile,
-    this.rect = new Phaser.GameObjects.Rectangle(scene, 0, 0, TILE_SIZE, TILE_SIZE, COLORS.playerBackground),
+    this.textColor = "0x00ff00",
+    this.backgroundColor = 0x000000
+    this.rect = new Phaser.GameObjects.Rectangle(scene, 0, 0, TILE_SIZE, TILE_SIZE, this.backgroundColor),
     this.text = new Phaser.GameObjects.Text(scene, 0, 0, 
                 "@", {
                 fontFamily: FONT_FAMILY,
                 fontSize: '16px',
-                color: Phaser.Display.Color.ValueToColor(COLORS.playerText).rgba
+                color: Phaser.Display.Color.ValueToColor(this.textColor).rgba
                 }).setOrigin(0.5);
     this.add([this.rect, this.text]); 
     scene.add.existing(this); 
@@ -249,9 +252,6 @@ export class Player extends Phaser.GameObjects.Container {
     this.hp = 22
     this.maxHp = 22, // ancestry hit points + class hit points + con modifier
     this.speed = 22,
-    this.feats = ["toughness"],
-    this.description = "John Pathfinder",
-    this.textColor = 0x00ff00,
-    this.backgroundColor = 0x006000
-    }
+    this.feats = ["toughness"]
+}
 }

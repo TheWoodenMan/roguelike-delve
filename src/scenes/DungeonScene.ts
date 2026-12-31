@@ -41,9 +41,10 @@ export class DungeonScene extends Phaser.Scene {
             this, 
             TILE_SIZE / 2,  // x
             tileToTopLeftPixel(MAP_HEIGHT) + TILE_SIZE * 3.5,  //y
-            TILE_SIZE * 7,  // w
-            tileToTopLeftPixel(MAP_WIDTH) * 2, //h
-            COLORS.dimWall)
+            ).setSize(
+            MAP_WIDTH * 2, // w
+            TILE_SIZE * 7, //h
+            )
 
         // now spawn the chracters and furniture for the level.
         this.spawnStairs();
@@ -58,22 +59,18 @@ export class DungeonScene extends Phaser.Scene {
         this.uiStatsBox = new StatsPanel(
             // generate the stats panel
             this,
-            tileToTopLeftPixel(MAP_WIDTH) * 2, // x
+            tileToTopLeftPixel(MAP_WIDTH), // x
             TILE_SIZE * 3.5, // y
             TILE_SIZE * 5, // w
-            tileToTopLeftPixel(MAP_WIDTH) * 2, // h
-            COLORS.dimWall,
+            tileToTopLeftPixel(MAP_WIDTH), // h
+            0xff0000,
             this.player
-        )
+        ).setDepth(5)
 
+        this.uiFeedbackPanel.updateMessageHistory("You've fallen down a shaft, welcome to the delve!")
+        
         // Create the text UI
         this.status = this.add.text(tileToTopLeftPixel(0), tileToTopLeftPixel(32), `HP: ${this.player.hp.toString()} / ${this.player.maxHp.toString()}`, {
-            fontFamily: FONT_FAMILY,
-            fontSize: '16px',
-            color: '#ffffff'
-        });
-
-        this.feedbackText = this.add.text(tileToCentrePixel(0), tileToCentrePixel(30.5), `You've fallen down a shaft, welcome to the delve!`, {
             fontFamily: FONT_FAMILY,
             fontSize: '16px',
             color: '#ffffff'
@@ -222,7 +219,7 @@ export class DungeonScene extends Phaser.Scene {
 
             // attach a unique id
             monster._id = monsterId
-            console.log (monster._id, monster.textColor, monsterData.backgroundColor)
+            console.log ("uid", monster._id, "text",monster.textColor, "background", monsterData.backgroundColor)
 
             // we are still using an array as a datastructure here.
             this.monsterArray.push(monster)
@@ -265,6 +262,7 @@ export class DungeonScene extends Phaser.Scene {
             const wallCheck = this.map.isWall((xTile), (yTile)) // is the target tile a wall?
             const playerCheck = this.map.isPlayer(this.player, (xTile), (yTile)) // is the target tile a player?
             const monsterCheck = this.map.isMonster(this.monsterArray, (xTile), (yTile)) // is the target tile a monster?
+
             const checkAlive = (dx:number, dy: number):boolean => {
                 let alive = false;
                 for (let m = 0; m < this.monsterArray.length; m++) {
@@ -325,20 +323,15 @@ export class DungeonScene extends Phaser.Scene {
         const attack = "melee"
         
         const attackResult = resolveAttack(attacker, defender, attack)
-        let resultMessage
-        if (attackResult.hit && attacker.characterType === 'player') {
-            resultMessage = `You ${attackResult.result} the ${defender.name} for ${attackResult.damage} damage!`
-        } else if (!attackResult.hit && attacker.characterType === 'player'){
-            resultMessage = `You ${attackResult.result} the ${defender.name}!`
-        }
-        this.uiFeedbackPanel?.updateMessageHistory(resultMessage)
+
         this.checkDeath()
         return
     }
 
     private monsterAI(id: number) {
+        // this function handles monster behaviour
 
-        // then calculate the tile difference between the player and monster for x and y 
+        // calculate the tile difference between the player and monster for x and y 
         const xDiff = this.player.tileX - this.monsterArray[id].tileX
         const yDiff = this.player.tileY - this.monsterArray[id].tileY
         let movePossible = false
@@ -351,6 +344,7 @@ export class DungeonScene extends Phaser.Scene {
         // if the difference is 1 tile, try to attack.
             if (Math.abs(xDiff) + Math.abs(yDiff) === 1) {
                 resolveAttack(this.monsterArray[id], this.player, "melee")
+                // the monster AI goes straight to attack rather than checking move - it only gets to attack after the player moves.
             }
             // if not, try to move the monster closer to the player along the longest axis first
                 else if (Math.abs(xDiff) > Math.abs(yDiff)) {

@@ -1,27 +1,29 @@
 import { RNG } from "rot-js";
 import { type Monster} from "./monster";
-import { type Player } from "./player";
+import { Player } from "./player";
+import { FeedbackPanel } from "./ui";
 
 export function calcArmorClass (dex:number, proficiency:number, acBonus:number) {
     return 10 + dex + proficiency + acBonus;
 } 
 
 export function calcProficiencyBonus (level: number, aptitude: string){
-try {
-switch (aptitude) {
-        case "untrained": return 0 
-        case "trained": return 2 + level
-        case "expert": return 4 + level
-        case "master": return 6 + level
-        case "legendary": return 8 + level
+    try {
+    switch (aptitude) {
+            case "untrained": return 0 
+            case "trained": return 2 + level
+            case "expert": return 4 + level
+            case "master": return 6 + level
+            case "legendary": return 8 + level
+        }
+    } catch (error) {
+        throw console.error(Event);
     }
-} catch (error) {
-    throw console.error(Event);
-}
-
 }
 
 export interface attackOutcome {
+    attacker: Player | Monster;
+    defender: Player | Monster;
     hit: boolean;
     crit: boolean;
     damage: number;
@@ -80,10 +82,10 @@ export function resolveAttack (attacker: Monster | Player, defender: Monster | P
     }
 
     // resolve results
-    if (critHit) result = "Hit"
-    if (hit) result = "Hit"
-    if (!hit) result = "Miss"
-    if (critMiss) result = "Miss"
+    if (critHit) result = "hit"
+    if (hit) result = "hit"
+    if (!hit) result = "miss"
+    if (critMiss) result = "miss"
     
     // resolve damage roll if hit 
     if (hit) {
@@ -92,6 +94,8 @@ export function resolveAttack (attacker: Monster | Player, defender: Monster | P
     }
     
     const attackOutcome = {
+        attacker: attacker,
+        defender: defender,
         hit: hit,
         crit: critHit,
         damage: damage,
@@ -100,6 +104,22 @@ export function resolveAttack (attacker: Monster | Player, defender: Monster | P
     // resolve damage
 
     return attackOutcome
+}
+
+export function resolveAttackMessage (panel: FeedbackPanel ,outcome: attackOutcome):void {
+
+        let resultMessage = ''
+        if (outcome.hit && outcome.attacker.characterType === 'player') {
+            resultMessage = `You ${outcome.result} the ${outcome.defender.name} for ${outcome.damage} damage!`
+        } else if (!outcome.hit && outcome.attacker.characterType === 'player'){
+            resultMessage = `You ${outcome.result} the ${outcome.defender.name}!`
+        } else if (outcome.hit && outcome.attacker.characterType === 'monster'){
+            resultMessage = `${outcome.attacker.name}] ${outcome.result}s you for ${outcome.damage} damage!`
+        } else if (!outcome.hit && outcome.attacker.characterType === 'monster'){
+            resultMessage = `${outcome.attacker.name}] ${outcome.result}es you.`
+        } 
+
+        panel.updateMessageHistory(resultMessage)
 }
 
 export function resolveDamage (damageDice: string, defenderHp: number, crit: boolean): number {

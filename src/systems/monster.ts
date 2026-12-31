@@ -24,7 +24,6 @@ export const getMonsterByName = (name:string ): MonsterStatBlock => {
 
         if (!kobold) throw new Error("Monster Database is missing the fallback monster: kobold warrior")
 
-        console.log(`Found ${monster?.name} by name`)
         return monster ?? kobold
     }
 
@@ -44,7 +43,6 @@ export const getMonsterByLevel = (level:number): MonsterStatBlock => {
         console.log (monster)
 
         const kobold = getMonsterByName("kobold warrior")
-        console.log(`Found ${monster?.name} by level`)
 
         return monster || kobold
     }
@@ -102,7 +100,7 @@ export class Monster extends Phaser.GameObjects.Container {
     this.tileX = xTile;
     this.tileY = yTile;
     this.textColor = monsterData.textColor;
-    this.backgroundColor = monsterData.backgroundColor;
+    this.backgroundColor = Number(monsterData.backgroundColor);
     this.rect = new Phaser.GameObjects.Rectangle(scene, 0, 0, TILE_SIZE, TILE_SIZE, this.backgroundColor),
     this.text = new Phaser.GameObjects.Text(scene, 0, 0, 
                 `${monsterData.symbol}`, {
