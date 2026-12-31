@@ -3,7 +3,7 @@ import { GameMap } from "../systems/map";
 import { TILE_SIZE, COLORS, FOV_RADIUS, tileToCentrePixel, tileToTopLeftPixel, FONT_FAMILY, MAP_HEIGHT, MAP_WIDTH, PLAYER_SYMBOL } from "../constants";
 import { currentDungeonLevel, Staircase } from "../systems/dungeon"
 import { RNG } from "rot-js";
-import { resolveAttack } from "../systems/combat";
+import { resolveAttack, resolveAttackUiMessage } from "../systems/combat";
 import { StatsPanel, FeedbackPanel } from "../systems/ui";
 
 // types
@@ -16,9 +16,7 @@ import { uid } from "uid";
 export class DungeonScene extends Phaser.Scene {
     private map!: GameMap; // the ! tells the compiler this is defined in the create step
     private tileRects: Phaser.GameObjects.Rectangle[] = [];
-    private status!: Phaser.GameObjects.Text;
-    private endtext!: Phaser.GameObjects.Text;
-    private feedbackText!: Phaser.GameObjects.Text;
+    private endText!: Phaser.GameObjects.Text;
     private monsterArray: Array<Monster> = [];
     private player!: Player;
     private staircaseArray: Array<Staircase> = [];
@@ -27,7 +25,7 @@ export class DungeonScene extends Phaser.Scene {
     
     constructor() {
         super('Dungeon');
-           }
+    }
     
     create (): void {
         this.map = new GameMap(); // generate a new game map
@@ -39,43 +37,41 @@ export class DungeonScene extends Phaser.Scene {
         this.uiFeedbackPanel = new FeedbackPanel(
             // generage the text feedback panel
             this, 
-            TILE_SIZE / 2,  // x
-            tileToTopLeftPixel(MAP_HEIGHT) + TILE_SIZE * 3.5,  //y
+            TILE_SIZE / 2,  // x in pixels
+            tileToTopLeftPixel(MAP_HEIGHT) + TILE_SIZE / 2,  // y in pixels
+            COLORS.dimWall
             ).setSize(
+            // height and width are determined here rather than through parameters
             MAP_WIDTH * 2, // w
-            TILE_SIZE * 7, //h
-            )
+            TILE_SIZE * 8, //h
+            ).setDepth(5)
+        
+        this.add.existing(this.uiFeedbackPanel); 
 
         // now spawn the chracters and furniture for the level.
         this.spawnStairs();
         this.spawnPlayer();
 
-        for (let w=0; w < currentDungeonLevel + (Math.floor(RNG.getUniform() * 5)); w++) {
+        this.uiStatsBox = new StatsPanel(
+            // generate the stats panel
+            this,
+            tileToTopLeftPixel(MAP_WIDTH + 5), // x
+            0, // y
+            0x000000,
+            this.player
+            ).setSize(
+            TILE_SIZE * 5, // w
+            tileToTopLeftPixel(MAP_HEIGHT)
+            ).setDepth(5)
+
+        for (let w=0; w < (Math.floor(RNG.getUniform() * 4) + 3); w++) {
+            // this function spawns at least 3 monsters and up to 7 total 
                 this.spawnMonster();    
         }
         this.updateVisibility();
         this.setupInput();
 
-        this.uiStatsBox = new StatsPanel(
-            // generate the stats panel
-            this,
-            tileToTopLeftPixel(MAP_WIDTH), // x
-            TILE_SIZE * 3.5, // y
-            TILE_SIZE * 5, // w
-            tileToTopLeftPixel(MAP_WIDTH), // h
-            0xff0000,
-            this.player
-        ).setDepth(5)
-
         this.uiFeedbackPanel.updateMessageHistory("You've fallen down a shaft, welcome to the delve!")
-        
-        // Create the text UI
-        this.status = this.add.text(tileToTopLeftPixel(0), tileToTopLeftPixel(32), `HP: ${this.player.hp.toString()} / ${this.player.maxHp.toString()}`, {
-            fontFamily: FONT_FAMILY,
-            fontSize: '16px',
-            color: '#ffffff'
-        });
-        
     }
 
     private renderMap(): void {
@@ -219,11 +215,9 @@ export class DungeonScene extends Phaser.Scene {
 
             // attach a unique id
             monster._id = monsterId
-            console.log ("uid", monster._id, "text",monster.textColor, "background", monsterData.backgroundColor)
 
             // we are still using an array as a datastructure here.
             this.monsterArray.push(monster)
-            console.log(this.monsterArray)
 
             // update FOV
             this.map.computeFOV(this.monsterArray, this.staircaseArray, this.player.tileX, this.player.tileY, FOV_RADIUS) // tiles
@@ -324,6 +318,8 @@ export class DungeonScene extends Phaser.Scene {
         
         const attackResult = resolveAttack(attacker, defender, attack)
 
+         const message = resolveAttackUiMessage(attackResult)
+        this.uiFeedbackPanel?.updateMessageHistory(message)
         this.checkDeath()
         return
     }
@@ -371,7 +367,7 @@ export class DungeonScene extends Phaser.Scene {
     private checkDeath():void {
         // check the death conditions for the player and all monsters and resolve them
         if (this.player.hp <= 0) {
-            this.endtext = this.add.text(tileToTopLeftPixel(10), tileToTopLeftPixel(13), `YOU DIED`, {
+            this.endText = this.add.text(tileToTopLeftPixel(10), tileToTopLeftPixel(13), `YOU DIED`, {
             fontFamily: 'monospace',
             fontSize: '64px',
             color: '#ff0000'
@@ -388,6 +384,12 @@ export class DungeonScene extends Phaser.Scene {
             }
         }
     };
+
+    private refresh(): void {
+        this.uiStatsBox?.updateStats()
+        this.uiStatsBox?.updateHp()
+        this.uiFeedbackPanel?.updateScroller()
+    }
     
     private endTurn(): void {
         // handle turn end including all monster AI, moves, attacks and visibiltiy updates.
@@ -396,10 +398,7 @@ export class DungeonScene extends Phaser.Scene {
         for (let m = 0; m < this.monsterArray.length; m++ ) {
             if (this.monsterArray[m].status === 'alive') this.monsterAI(m);
         }
-
-        // Update the HP text
-        this.status.setText(`HP: ${this.player.hp.toString()} / ${this.player.maxHp.toString()}`);
-
+        this.refresh()
         // check for monster/player death
         this.checkDeath();
 

@@ -40,8 +40,6 @@ export const getMonsterByLevel = (level:number): MonsterStatBlock => {
         const randomMonster = Math.floor(RNG.getUniform() *  monsterDatabase.length)
         const monster = monsterSelection[randomMonster]
 
-        console.log (monster)
-
         const kobold = getMonsterByName("kobold warrior")
 
         return monster || kobold
@@ -201,7 +199,8 @@ export function parseMonsterType(raw: any): MonsterStatBlock {
             return output;
         }
         const parseResistances = (raw?: rawStatblockResistances): StatblockResistances => (raw ? Object.fromEntries(Object.entries(raw).map(([type, amount]:[string, string])=>[type, Number(amount)])) : {})
-
+            // this helper function iterates over an object with resistances (possibly empty), preservers the type and converts the number, or returns an empty object.
+       
         const parseSaves = (raw: RawMonsterStatBlock['saves']): Saves => ({
             // helper functions to parse stats
             fort: Number(raw.fort),

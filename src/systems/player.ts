@@ -1,6 +1,7 @@
 import type { CharacterType, characterStats, RecallKnowledge, Stats, Skill, Saves } from "./character";
 import { PLAYER_SYMBOL, TILE_SIZE, COLORS, FONT_FAMILY, tileToCentrePixel, tileToTopLeftPixel } from "../constants";
 import Phaser from "phaser";
+import type { StatsPanel } from "./ui";
 
 export interface playerStats extends Phaser.GameObjects.Container {
 
@@ -111,8 +112,8 @@ export class Player extends Phaser.GameObjects.Container {
     scene.add.existing(this); 
 
     // combat mechanics
-    this.hp = 10,
-    this.maxHp = 10, 
+    this.hp = 22,
+    this.maxHp = 22, 
     this.attack = 2,
     this.damage = "1d6"
     this.status = 'alive'
@@ -127,7 +128,8 @@ export class Player extends Phaser.GameObjects.Container {
             int: 0,
             wis: 0,
             cha: 1,
-        },    
+        }
+
     this.keyAbilityScore = "str"
     this.skills = [
         {

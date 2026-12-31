@@ -1,7 +1,7 @@
 import { RNG } from "rot-js";
 import { type Monster} from "./monster";
 import { Player } from "./player";
-import { FeedbackPanel } from "./ui";
+import { FeedbackPanel, StatsPanel } from "./ui";
 
 export function calcArmorClass (dex:number, proficiency:number, acBonus:number) {
     return 10 + dex + proficiency + acBonus;
@@ -101,12 +101,12 @@ export function resolveAttack (attacker: Monster | Player, defender: Monster | P
         damage: damage,
         result: result
     }
-    // resolve damage
+    // return the attack outcome to the sender for handling
 
     return attackOutcome
 }
 
-export function resolveAttackMessage (panel: FeedbackPanel ,outcome: attackOutcome):void {
+export function resolveAttackUiMessage (outcome: attackOutcome):string {
 
         let resultMessage = ''
         if (outcome.hit && outcome.attacker.characterType === 'player') {
@@ -118,8 +118,7 @@ export function resolveAttackMessage (panel: FeedbackPanel ,outcome: attackOutco
         } else if (!outcome.hit && outcome.attacker.characterType === 'monster'){
             resultMessage = `${outcome.attacker.name}] ${outcome.result}es you.`
         } 
-
-        panel.updateMessageHistory(resultMessage)
+        return resultMessage;
 }
 
 export function resolveDamage (damageDice: string, defenderHp: number, crit: boolean): number {
